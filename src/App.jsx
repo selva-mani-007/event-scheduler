@@ -44,7 +44,7 @@ function App() {
     const fetchEvents = async () => {
       try {
         // Call the /events endpoint on our Node.js server
-        const response = await fetch('http://localhost:4000/events');
+        const response = await fetch('https://event-server-lg9l.onrender.com/events');
         if (!response.ok) {
           throw new Error('Network response was not ok');
         }
@@ -98,33 +98,35 @@ function App() {
   // --- Event CRUD Handlers ---
 
   // UPDATED addEvent function
+   // --- Event CRUD Handlers ---
+  // --- Event CRUD Handlers ---
+
   const addEvent = (newEvent) => {
     // 1. Send the event to our Node.js server's /send-invite endpoint
-    fetch('http://localhost:4000/send-invite', {
+    // We send the newEvent object as a JSON string
+    fetch('https://event-server-lg9l.onrender.com/send-invite', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newEvent), // Send the new event data
+      body: JSON.stringify(newEvent),
     })
     .then(response => response.json())
     .then(data => {
-      // The server will send back the event it just saved (with a real _id)
-      if (data.event) {
-        const savedEvent = data.event;
+      // The server sends back the event it just saved, inside the 'savedEvent' property
+      if (data.savedEvent) {
+        const savedEvent = data.savedEvent;
         
         // Convert the date string from the server back into a Date object
         // and use the MongoDB _id as our React 'id'
         const eventWithDate = {
           ...savedEvent,
-          date: new Date(savedEvent.date),
-          id: savedEvent._id 
+          date: new Date(savedEvent.date), // Convert string back to Date
+          id: savedEvent._id               // Use MongoDB _id
         };
         
         // Add the *real* event (from the DB) to our local React state
-        // This keeps the frontend and backend perfectly in sync
         setEvents(prevEvents => [...prevEvents, eventWithDate]);
         
         console.log('Server response:', data.message);
-        console.log('Event added to UI:', eventWithDate);
       } else {
         // Handle any error message from the server
         console.error('Server returned an error:', data.message);
@@ -134,10 +136,9 @@ function App() {
       // Handle network errors
       console.error('Error sending invite:', error);
     });
-    
-    // We no longer add the event to the state immediately.
-    // We wait for the server to confirm it's saved.
   };
+
+
 
   // (These functions are still simulated. To make them real,
   // we would need to build DELETE /events/:id and PUT /events/:id
